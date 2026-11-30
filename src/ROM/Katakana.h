@@ -22,6 +22,7 @@
 #define ROM_Katakana_h
 
 #include "../base/LCDI2C_Types.h"
+#include <Arduino.h>
 
 // Struct for Katakana unicode character with diacritic (dakuten or handakuten)
 typedef struct {
@@ -32,12 +33,12 @@ typedef struct {
 
 // Array for mapping Kana character with diacritic to base Kana character +
 // diacritic
-const uint8_t KanaDiacriticCharacterNum = 29;
-extern KanaDiacriticCharacterType
+const uint8_t KanaDiacriticCharacterNum = 31;
+extern PROGMEM const KanaDiacriticCharacterType
     KanaDiacriticCharacters[KanaDiacriticCharacterNum];
 
 // List of Katakana characters, punctuations, some symbols built in the ROM
-const uint8_t KanaROMLetterNum = 73;
-extern ROMCharacterType KanaROMLetters[KanaROMLetterNum];
+const uint8_t KanaROMLetterNum = 87;
+extern PROGMEM const ROMCharacterType KanaROMLetters[KanaROMLetterNum];
 
 #endif // ROM_Katakana_h
