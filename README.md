@@ -1,6 +1,6 @@
 # LiquidCrystal_I2C_Multilingual
-Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LCD1602, LCD2004, etc.) via I2C (PCF8574).
-- Uses the class names prefixed with **LCDI2C**; their methods are similar to those in the well-known *LiquidCrystal_I2C* class.
+Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LCD1602, LCD2004, etc.) via I2C
+- Uses the class names prefixed with **LCDI2C**; their methods are similar to those in the *LiquidCrystal_I2C* class.
 - Supports display using two types of character sets, depending on the ROM type of your LCD chip:
   - *Internal character set*: utilizes ROM built-in fonts to display UTF-8 text. The LCD module must support your language characters.
   - *External character set*: if the LCD's ROM lacks of some or all of the language's characters, the library will attempt to use LCD's CGRAM to create custom characters for display.
