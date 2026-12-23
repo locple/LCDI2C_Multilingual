@@ -25,7 +25,7 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
     <th>LCDI2C_Katakana</th>
   </tr>
   <tr>
-    <td valign="middle"><strong>ROM types</strong></td>
+    <td align="center" valign="middle"><strong>ROM types</strong></td>
     <td>Generic ROM</td>
     <td>Cyrillic ROM</td>
     <td>Latin-1 ROM</td>
@@ -73,7 +73,7 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
 | Symbols **° € ~ ≈**   |      Symbols      |      Symbols      |      Symbols     |        Symbols       |          Symbols         |      Symbols      |
 
 > ✔️: No need to use a language pack &emsp;&emsp;&emsp; ❌: Not support the language pack<br>
-> **\<Language name\>**: Full language pack &emsp;&emsp; **Missing\<Language name\>**: Supplement language pack (for ROM charset)
+> **\<Language name\>**: Full language pack &emsp;&emsp; **Missing\<Language name\>**: Supplement language pack (for ROM)
 
 ## Examples:
 ### Print English string to LCD1602
