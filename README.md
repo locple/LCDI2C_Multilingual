@@ -24,26 +24,26 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
     <th>LCDI2C_LatinRussian</th>
     <th>LCDI2C_Katakana</th>
   </tr>
-  <tr>
-    <td align="center" valign="middle"><strong>ROM types</strong></td>
+  <tr align="center" valign="top">
+    <td valign="middle">ROM types</td>
     <td>Generic ROM</td>
     <td>Cyrillic ROM</td>
     <td>Latin-1 ROM</td>
-    <td>Latin-1 ROM<br><small>version B</small></td>
-    <td>Latin-1 ROM<br><small>w/ Russian</small></td>
+    <td>Latin-1 ROM<br>version B</td>
+    <td>Latin-1 ROM<br>w/ Russian</td>
     <td>Katakana ROM</td>
   </tr>
   <tr valign="top">
-    <td align="center" valign="middle"><strong>Supported chips</strong></td>
-    <td><small>Hitachi HD44780U - A00<br>Samsung KS0066 - F00, F04<br>Sitronix ST7066U - 0A<br>Sunplus SPLC780D - 01<br>Wuxi AIP31066</small></td>
-    <td><small>Sitronix ST7066U - 0T<br>Sunplus SPLC780D - 02<br>Wuxi AIP31066 - W3</small></td>
-    <td><small>Hitachi HD44780U - A02<br>Sitronix ST7066U - 0R</small></td>
-    <td><small>Sitronix ST7066 - 0B<br>Wuxi AIP31066 - W2</small></td>
-    <td><small>Hitachi HD44780U - A02<br>Sitronix ST7066U - 0R</small></td>
-    <td><small>Hitachi HD44780U - A00<br>Samsung KS0066 - F00, F04<br>Sitronix ST7066U - 0A<br>Sunplus SPLC780D - 01<br>Wuxi AIP31066</small></td>
+    <td align="center" valign="middle">Supported chips</td>
+    <td><sub>Hitachi HD44780U - A00<br>Samsung KS0066 - F00, F04<br>Sitronix ST7066U - 0A<br>Sunplus SPLC780D - 01<br>Wuxi AIP31066</sub></td>
+    <td><sub>Sitronix ST7066U - 0T<br>Sunplus SPLC780D - 02<br>Wuxi AIP31066 - W3</sub></td>
+    <td><sub>Hitachi HD44780U - A02<br>Sitronix ST7066U - 0R</sub></td>
+    <td><sub>Sitronix ST7066 - 0B<br>Wuxi AIP31066 - W2</sub></td>
+    <td><sub>Hitachi HD44780U - A02<br>Sitronix ST7066U - 0R</sub></td>
+    <td><sub>Hitachi HD44780U - A00<br>Samsung KS0066 - F00, F04<br>Sitronix ST7066U - 0A<br>Sunplus SPLC780D - 01<br>Wuxi AIP31066</sub></td>
   </tr>
   <tr align="center" valign="top">
-    <td align="center" valign="middle"><strong>Built-in languages</strong></td>
+    <td align="center" valign="middle">Built-in languages</td>
     <td>English</td>
     <td>English,<br>Russian</td>
     <td>Western European</td>
@@ -70,7 +70,7 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
 |     **Ukrainian**     |     Ukrainian     | MissingUkrainian  |    Ukrainian     |          ❌         |         Ukrainian        |        ❌         |
 |    **Vietnamese**     |     Vietnamese    |     Vietnamese    |    Vietnamese    |       Vietnamese     |         Vietnamese       |     Vietnamese    |
 |  **Western European** |       Latin       |       Latin       |        ✔️       |          ✔️          |            ✔️           |       Latin       |
-| Symbols **° € ~ ≈**   |      Symbols      |      Symbols      |      Symbols     |        Symbols       |          Symbols         |      Symbols      |
+| Icons **°€~≈**   |      Symbols      |      Symbols      |      Symbols     |        Symbols       |          Symbols         |      Symbols      |
 
 > ✔️: No need to use a language pack &emsp;&emsp;&emsp; ❌: Not support the language pack<br>
 > **\<Language name\>**: Full language pack &emsp;&emsp; **Missing\<Language name\>**: Supplement language pack (for ROM)
