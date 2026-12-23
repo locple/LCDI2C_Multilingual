@@ -1,8 +1,3 @@
-<style>
-  table { width: 100% !important; display: table !important; }
-  table thead tr th { background-color: #fff3cd !important; color: #000000 !important; }
-  /* table tbody tr { background-color: transparent !important; } */
-</style>
 # LiquidCrystal_I2C_Multilingual
 Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LCD1602, LCD2004, etc.) via I2C (PCF8574).
 - Uses the class names prefixed with **LCDI2C**; their methods are similar to those in the well-known *LiquidCrystal_I2C* class.
@@ -19,9 +14,9 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
 - Print UTF-8 strings in a manner similar to the popular *LiquidCrystal_I2C* class.
 
 ## LCDI2C prefixed classes
-<table style="width: 100%;">
-  <tr style="background-color: #fff3cd; color: #000000;">
-    <th style="width: 7%;"><i>Classes</i> ►</th>
+<table>
+  <tr">
+    <th width="7%"><i>Classes</i> ►</th>
     <th>LCDI2C_Generic</th>
     <th>LCDI2C_Cyrillic</th>
     <th>LCDI2C_Latin</th>
@@ -29,7 +24,7 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
     <th>LCDI2C_LatinRussian</th>
     <th>LCDI2C_Katakana</th>
   </tr>
-  <tr style="background-color: transparent;" align="center" valign="top">
+  <tr>
     <td valign="middle"><strong>ROM types</strong></td>
     <td>Generic ROM</td>
     <td>Cyrillic ROM</td>
@@ -38,7 +33,7 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
     <td>Latin-1 ROM<br><small>w/ Russian</small></td>
     <td>Katakana ROM</td>
   </tr>
-  <tr style="background-color: transparent;" valign="top">
+  <tr valign="top">
     <td align="center" valign="middle"><strong>Supported chips</strong></td>
     <td><small>Hitachi HD44780U - A00<br>Samsung KS0066 - F00, F04<br>Sitronix ST7066U - 0A<br>Sunplus SPLC780D - 01<br>Wuxi AIP31066</small></td>
     <td><small>Sitronix ST7066U - 0T<br>Sunplus SPLC780D - 02<br>Wuxi AIP31066 - W3</small></td>
@@ -47,7 +42,7 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
     <td><small>Hitachi HD44780U - A02<br>Sitronix ST7066U - 0R</small></td>
     <td><small>Hitachi HD44780U - A00<br>Samsung KS0066 - F00, F04<br>Sitronix ST7066U - 0A<br>Sunplus SPLC780D - 01<br>Wuxi AIP31066</small></td>
   </tr>
-  <tr style="background-color: transparent;" align="center" valign="top">
+  <tr align="center" valign="top">
     <td align="center" valign="middle"><strong>Built-in languages</strong></td>
     <td>English</td>
     <td>English,<br>Russian</td>
@@ -77,9 +72,8 @@ Arduino library for displaying multilingual UTF-8 strings on text-based LCDs (LC
 |  **Western European** |       Latin       |       Latin       |        ✔️       |          ✔️          |            ✔️           |       Latin       |
 | Symbols **° € ~ ≈**   |      Symbols      |      Symbols      |      Symbols     |        Symbols       |          Symbols         |      Symbols      |
 
-> ✔️: No need to use a language pack &emsp;&emsp; ❌: Not support the language pack<br>
-> **\<Language name\>**: Full language pack<br>
-> **Missing\<Language name\>**: Supplement language pack (to the internal character set)
+> ✔️: No need to use a language pack &emsp;&emsp;&emsp; ❌: Not support the language pack<br>
+> **\<Language name\>**: Full language pack &emsp;&emsp; **Missing\<Language name\>**: Supplement language pack (for ROM charset)
 
 ## Examples:
 ### Print English string to LCD1602
