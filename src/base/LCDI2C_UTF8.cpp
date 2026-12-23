@@ -1,27 +1,37 @@
 /*
   ** LCDI2C_UTF8 class implementation **
-  Base class implementation for printing UTF8 strings (NFC normalized) to I2C
-  LCD.
-
-  ** Credentials **
+  Base class implementation for printing UTF8 strings (NFC normalized) to I2C LCD
   Author:  Loc P. Le <phuocloc@gmail.com>
-  Updated: April 20 2024
-
-  ** Help **
   https://github.com/locple/LCDI2C_Multilingual
 */
-
-#include "LCDI2C_UTF8.h"
-#include "LCDI2C_Custom.h"
-#include "LCDI2C_Table.h"
 #include "LCDI2C_Types.h"
+#include "LCDI2C_UTF8.h"
 #include <Arduino.h>
+#include <stdlib.h>
+#include <stdint.h>
+
 
 LCDI2C_UTF8::LCDI2C_UTF8(uint8_t lcd_addr, uint8_t lcd_cols, uint8_t lcd_rows)
     : LCDI2C(lcd_addr, lcd_cols, lcd_rows), longestWordLength(0),
-      customizedLanguage(NULL), minExcludedChar(0), maxExcludedChar(0),
       nextWordEndCol(0), colNum(lcd_cols), rowNum(lcd_rows), cursorColumn(0),
-      cursorRow(0), autoNewLine(true) {}
+      cursorRow(0), autoNewLine(true) {
+  InternalCharset.map = NULL;
+  InternalCharset.num = 0;
+  ExternalCharset.map = NULL;
+  ExternalCharset.num = 0;
+  ExternalCharset.mapper = NULL;
+}
+
+LCDI2C_UTF8::LCDI2C_UTF8(uint8_t lcd_addr, uint8_t lcd_cols, uint8_t lcd_rows, LanguagePack pack)
+    : LCDI2C(lcd_addr, lcd_cols, lcd_rows), longestWordLength(0),
+      nextWordEndCol(0), colNum(lcd_cols), rowNum(lcd_rows), cursorColumn(0),
+      cursorRow(0), autoNewLine(true) {
+  InternalCharset.map = NULL;
+  InternalCharset.num = 0;
+  ExternalCharset.map = pack.map;
+  ExternalCharset.num = pack.num;
+  ExternalCharset.mapper = pack.mapper;
+}
 
 void LCDI2C_UTF8::begin(uint8_t cols, uint8_t lines, uint8_t dotsize) {
   colNum = cols;
@@ -34,8 +44,8 @@ void LCDI2C_UTF8::begin(uint8_t cols, uint8_t lines, uint8_t dotsize) {
 }
 
 void LCDI2C_UTF8::clear() {
-  if (customizedLanguage != NULL)
-    customizedLanguage->clearLetters(); // Clear customized characters
+  if (ExternalCharset.map != NULL)
+    clearCGRAMCharacters(); // Clear customized characters in CGRAM
   cursorColumn = 0;
   cursorRow = 0;
   nextWordEndCol = checkNextWordCol;
@@ -161,33 +171,136 @@ uint8_t LCDI2C_UTF8::nextWordLength(const byte text[], uint16_t start,
   return length;
 }
 
+void LCDI2C_UTF8::tranpose(const uint8_t src[], uint8_t dst[]) {
+  uint8_t element, mask = 0b10000000;
+  memset(dst, 0, 8);
+  for (uint8_t i = 0; i < 8; i++) {
+    for (uint8_t j = 0; j < 5; j++) {
+      element = ((src[j] & mask) << i) >> (j + 3);
+      dst[i] |= element;
+    }
+    mask >>= 1;
+  }
+}
+
+uint8_t LCDI2C_UTF8::createCGRAMCharacter(uint8_t idx) {
+  uint8_t bitmap[8];
+  uint8_t placeOrd = CGRAMCharacterNum++;
+
+  // Load character bitmap from PROGMEM (flash on AVR, ESP8266, ESP32) to RAM
+  uint8_t compressed[5];
+  memcpy_P(compressed, &(ExternalCharset.map[idx].mapT), 5);
+
+  // Create new coresponding letter in CGRAM
+  tranpose(compressed, bitmap);
+  createChar(placeOrd, bitmap);
+  CGRAMCharacterList[placeOrd] = idx;
+
+  return placeOrd;
+}
+
+void LCDI2C_UTF8::clearCGRAMCharacters() {
+  CGRAMCharacterNum = 0;
+  memset(CGRAMCharacterList, NOTFOUND, CGRAM_SIZE);
+}
+
+uint8_t LCDI2C_UTF8::getCGRAMCharacterOrder(uint8_t idx) {
+  for (uint8_t ord = 0; ord < CGRAMCharacterNum; ord++)
+    if (CGRAMCharacterList[ord] == idx)
+      return ord;
+  return NOTFOUND;
+}
+
+// Internal linkage used for getExternalCharacterIndex()
+static int cmpExternalCharacter(const void *keyp, const void *entryp) {
+  uint16_t code = *(uint16_t *)keyp;
+  const CustomCharacter *entry = (const CustomCharacter *)entryp;
+  uint16_t entryCode = pgm_read_word(&(entry->code));
+  return (code > entryCode) - (code < entryCode);
+}
+
+uint8_t LCDI2C_UTF8::getExternalCharacterIndex(uint16_t c) {
+  const CustomCharacter *entry = (const CustomCharacter *)bsearch(
+      &c, ExternalCharset.map, ExternalCharset.num, sizeof(CustomCharacter),
+      cmpExternalCharacter);
+
+  if (entry)
+    return entry - ExternalCharset.map;
+  else
+    return NOTFOUND;
+}
+
+uint8_t LCDI2C_UTF8::getExternalCharacter(uint16_t code, uint8_t col, uint8_t row) {
+  uint8_t idx, ord;
+
+  idx = getExternalCharacterIndex(code);
+  if (idx == NOTFOUND)
+    return NOTFOUND;
+
+  // Found this code in the external charset, continue to find it in CGRAM.
+  ord = getCGRAMCharacterOrder(idx);
+  if (ord == NOTFOUND) {                // None exists in CGRAM
+    if (CGRAMCharacterNum < CGRAM_SIZE) { // Run out of CGRAM?
+      ord = createCGRAMCharacter(idx);     // No -> Create a new letter in CGRAM
+      // Fix wrong cursor moving when creating custom character
+      setCursor(col, row);
+    } else // Yes -> Replace with surrogate ASCII letter
+	  if (ExternalCharset.mapper != NULL)
+		ord = (uint8_t)ExternalCharset.mapper(code);
+      else
+        ord = '*';
+  }
+  return ord;
+}
+
+// Internal linkage used for getInternalCharacter()
+static int cmpInternalCharacter(const void *keyp, const void *entryp) {
+  uint16_t code = *(uint16_t *)keyp;
+  const ROMCharacter *entry = (const ROMCharacter *)entryp;
+  uint16_t entryCode = pgm_read_word(&(entry->code));
+  return (code > entryCode) - (code < entryCode);
+}
+
+uint8_t LCDI2C_UTF8::getInternalCharacter(uint16_t code) {
+  const ROMCharacter *entry = (const ROMCharacter *)bsearch(
+      &code, InternalCharset.map, InternalCharset.num, sizeof(ROMCharacter), cmpInternalCharacter);
+
+  if (entry)
+	// Load character code from PROGMEM (flash on AVR, ESP8266, ESP32) to RAM
+    return pgm_read_byte(&(entry->link));
+  else
+    return NOTFOUND;
+}
+
 // Mapping from Code point to one equivalent character on LCD's ROM or CGRAM.
 uint16_t LCDI2C_UTF8::getCharacter(uint16_t code) {
-  uint8_t ord;
-
-  if (code < 0x7E || // ASCII character?
-      (code <= maxExcludedChar &&
-       code >= minExcludedChar)) { // Exclude a selected range in a LCD's ROM
-                                   // character set
-    if (code > 0x1F)
-      return (uint16_t)code; // Printable
+  // code is ASCII or Latin-1 character?
+  if (code < 0x80) {          // ASCII character ?
+    if (code > 0x0F)
+      return (uint16_t)code;  // Printable
     else
-      return (uint16_t)'*'; // Non-printable
+      return (uint16_t)'*';   // Non-printable
   }
 
-  // Look for Unicode character in CGRAM (search in CGRAM first)
-  if (customizedLanguage != NULL) {
-    ord = customizedLanguage->getCharacter(code, cursorColumn, cursorRow);
-    if (ord != NOTFOUND)    // Character is in CGRAM?
-      return (uint16_t)ord; // Return customized character
+  // Look for Unicode character in external character set first
+  uint8_t ord;
+  if (ExternalCharset.map != NULL) {
+    ord = getExternalCharacter(code, cursorColumn, cursorRow);
+    if (ord != NOTFOUND)      // Is character in external charset ?
+      return (uint16_t)ord;   // Return CGRAM character address
   }
 
-  // Look for Unicode character in ROM
-  ord = getROMCharacter(code, ROMLetters, ROMLetterNum);
-  if (ord != NOTFOUND)    // Character is in ROM?
-    return (uint16_t)ord; // Return ROM character
-
-  return (uint16_t)'*'; // Unknown character
+  // Look for Unicode character in internal character set
+  if (InternalCharset.map != NULL) {
+    ord = getInternalCharacter(code);
+    if (ord != NOTFOUND)      // Is character in internal charset (ROM)?
+      return (uint16_t)ord;   // Return ROM character address
+  }
+  
+  if (code < 0x100)           // Latin-1 Supplement character ?
+    return (uint16_t)code;    // Printable with Latin-1 ROM
+  else
+    return (uint16_t)'*';     // Unknown character
 }
 
 // Printing char* 'text' that contains multibyte UTF8 letters,
@@ -241,7 +354,7 @@ size_t LCDI2C_UTF8::print(const char text[], int pause) {
         write(uint8_t(ord));
       else { // Two character returned (base and diacritic), like in Katakana.
         write(uint8_t(ord & 0x00FF)); // Print base character (low byte)
-        write(uint8_t(ord >> 8));     // Print diacritic character (high byte)
+        write(uint8_t(ord >> 8));     // Print diacritical character (high byte)
         ++cursorColumn; // Move 1 pos cause printing 2 characters at once
                         // (having enough space)
       }
@@ -307,8 +420,12 @@ size_t LCDI2C_UTF8::println(void) {
 }
 
 size_t LCDI2C_UTF8::print(char c) {
-  char str[2] = {c, '\0'};
-  return print(str);
+#if defined(ARDUINO) && ARDUINO >= 100
+  return write(static_cast<uint8_t>(c));
+#else
+  write(static_cast<uint8_t>(c));
+  return 1;
+#endif
 }
 
 size_t LCDI2C_UTF8::print(unsigned char b, int base) {

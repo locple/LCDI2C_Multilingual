@@ -1,11 +1,11 @@
 {
   "name": "LiquidCrystal I2C Multilingual",
-  "version": "2.1.0",
-  "description": "Display multilingual text on LCD text displays via I2C",
+  "version": "3.0.0",
+  "description": "Display multilingual UTF-8 string on text-based LCD (LCD1602, LCD2004, etc.) via I2C (PCF8574)",
   "keywords": "lcd, display, utf-8, multilingual",
   "repository": {
     "type": "git",
-    "url": "https://github.com"
+    "url": "https://github.com/locple/LCDI2C_Multilingual"
   },
   "authors": [
     {

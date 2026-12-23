@@ -1,36 +1,28 @@
 /*
   ** LCDI2C_Multilingual header **
-  All classes for printing multilingual
-  UTF-8 strings (NFC normalized) to I2C LCD.
-  You can include this whole header file or each separate header files
-  for language compositions used in your program
-
-  ** Credentials **
-  Author:  Loc P. Le <phuocloc@gmail.com>
-  Updated: April 27 2024
-
-  ** Help **
-  https://github.com/locple/LCDI2C_Multilingual
+  All headers for printing multilingual UTF-8 strings (NFC normalized) to text LCD via I2C.
+  - Include this whole header file (or one of the header files below, depending on the ROM type of LCD).
+  - Declare your chosen ROM class, pass language pack argument of your choice.
+    Refer to https://github.com/locple/LCDI2C_Multilingual
+  - Print UTF-8 strings in a manner similar to the popular LiquidCrystal_I2C class.
+  Author:  Loc P. Le <phuocloc@gmail.com>.
+  Contributors: @mcendu
 */
+#pragma once
 
-#ifndef LCDI2C_Multilingual_h
-#define LCDI2C_Multilingual_h
+#include "LCDI2C_Generic.h"     // for generic ROM
+#include "LCDI2C_Latin.h"       // for Latin-1 ROM: French, Spanish, Finnish, Norwegian, Luxembourgish, German, etc.
+#include "LCDI2C_LatinB.h"      // for Latin-1 ROM version B
+#include "LCDI2C_LatinRussian.h"// for Latin-1 ROM with uppercase Russian
+#include "LCDI2C_Cyrillic.h"		// for Cyrillic ROM: Russian, Belarusian, Ukrainian, Bulgarian, etc.
+#include "LCDI2C_Katakana.h"    // for Japanese Katakana ROM
 
-#include "LCDI2C_Generic.h"
-#include "LCDI2C_Katakana.h"
-#include "LCDI2C_Katakana_Symbols.h"
-#include "LCDI2C_Katakana_Vietnamese.h"
-#include "LCDI2C_Latin.h"
-#include "LCDI2C_Latin_Symbols.h"
-#include "LCDI2C_Latin_Vietnamese.h"
-#include "LCDI2C_Russian.h"
-#include "LCDI2C_RussianLatin.h"
-#include "LCDI2C_RussianLatin_Symbols.h"
-#include "LCDI2C_RussianLatin_Vietnamese.h"
-#include "LCDI2C_Russian_Symbols.h"
-#include "LCDI2C_Russian_Vietnamese.h"
-#include "LCDI2C_Symbols.h"
-#include "LCDI2C_Vietnamese.h"
-
-
-#endif // LCDI2C_Multilingual_h
+// Deprecated - for backward compatibility, may be removed in the future versions.
+typedef LCDI2C_Generic LCDI2C_English;
+typedef LCDI2C_Cyrillic LCDI2C_Russian;
+extern const LanguagePack Vietnamese;
+class LCDI2C_Vietnamese : public LCDI2C_Generic {
+  public:
+    LCDI2C_Vietnamese(uint8_t addr, uint8_t cols, uint8_t rows)
+      : LCDI2C_Generic(addr, cols, rows, Vietnamese) {}
+};

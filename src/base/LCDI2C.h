@@ -1,9 +1,9 @@
-//// Original class: LiquidCrystal_I2C was renamed to LCDI2C
-//// to avoid conflict with existing library LiquidCrystal_I2C
-// YWROBOT
-#ifndef LCDI2C_h
-#define LCDI2C_h
-
+/*
+  Original class: LiquidCrystal_I2C was renamed to LCDI2C
+  to avoid conflict with existing library LiquidCrystal_I2C
+  YWROBOT
+*/
+#pragma once
 #include "Print.h"
 #include <Wire.h>
 #include <stdint.h>
@@ -127,5 +127,3 @@ private:
   uint8_t _rows;
   uint8_t _backlightval;
 };
-
-#endif // LCDI2C_h

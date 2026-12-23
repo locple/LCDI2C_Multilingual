@@ -1,7 +1,8 @@
-//// Original class: LiquidCrystal_I2C was renamed to LCDI2C
-//// to avoid conflict with existing library LiquidCrystal_I2C
-// Based on the work by DFRobot
-
+/*
+  Original class: LiquidCrystal_I2C was renamed to LCDI2C
+  to avoid conflict with existing library LiquidCrystal_I2C
+  Based on the work by DFRobot
+*/
 #include "LCDI2C.h"
 #include <inttypes.h>
 #if defined(ARDUINO) && ARDUINO >= 100
